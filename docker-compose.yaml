@@ -1,0 +1,28 @@
+services:
+  mongo:
+    container_name: pokemon_db
+    image: mongo:8.3.4
+    restart: always
+    ports:
+      - 27017:27017
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: "admin"
+      MONGO_INITDB_ROOT_PASSWORD: "admin123"
+      MONGO_INITDB_DATABASE: "pokemon"
+    volumes:
+      - mongo_db:/data/db
+
+  app:
+    build: .
+    container_name: pokemon_api
+    restart: always
+    ports:
+      - 3000:3000
+    environment:
+      MONGO_URI: ${MONGO_URI}
+      PORT: ${PORT:-3000}
+    depends_on:
+      - mongo
+
+volumes:
+  mongo_db:
