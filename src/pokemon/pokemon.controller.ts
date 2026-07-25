@@ -1,18 +1,9 @@
-import { Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
-import { SeedService } from '../seed/seed.service';
+import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
 import { PokemonService } from './pokemon.service';
 
 @Controller('pokemon')
 export class PokemonController {
-  constructor(
-    private readonly seedService: SeedService,
-    private readonly pokemonService: PokemonService,
-  ) {}
-
-  @Post('seed')
-  async seed() {
-    return this.seedService.seed();
-  }
+  constructor(private readonly pokemonService: PokemonService) {}
 
   @Get()
   findAll() {

@@ -14,7 +14,7 @@ A REST API that loads a Pokemon GO Pokedex dataset into MongoDB and simulates de
 
 ## Challenge summary
 
-The API exposes endpoints to seed Pokemon data, list Pokemon, and simulate battles. Battle stats are **derived** from dataset fields (height, weight, types, multipliers, weaknesses) because the JSON file does not include official battle stats like HP, attack, or moves.
+The API exposes endpoints to list Pokemon and simulate battles. Pokemon data is seeded via a Nest Commander CLI command. Battle stats are **derived** from dataset fields (height, weight, types, multipliers, weaknesses) because the JSON file does not include official battle stats like HP, attack, or moves.
 
 ## Getting started
 
@@ -29,26 +29,23 @@ The API runs at `http://localhost:3000`.
 
 `.env` uses `pokemon_db` as the MongoDB host (Docker network hostname for the mongo container).
 
-Seed and run a battle:
+Seed the database, then run a battle:
 
 ```bash
-curl -X POST http://localhost:3000/pokemon/seed
+# Host (needs Mongo on localhost — set MONGO_URI accordingly)
+npm run seed
+
+# Or inside the running app container
+docker compose exec app node dist/cli.js seed
+
 curl -X POST http://localhost:3000/battles/simulate \
   -H "Content-Type: application/json" \
   -d '{"teamA":[1,4,7],"teamB":[25,39,52]}'
 ```
 
+`npm run seed` runs the Nest Commander `seed` command, which upserts Pokemon by `id` (idempotent).
+
 ## API endpoints
-
-### `POST /pokemon/seed`
-
-Loads the dataset into MongoDB. Idempotent: upserts by Pokemon `id`, no duplicates.
-
-Response:
-
-```json
-{ "imported": 151 }
-```
 
 ### `GET /pokemon`
 

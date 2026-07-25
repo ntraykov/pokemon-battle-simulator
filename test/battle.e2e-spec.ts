@@ -4,13 +4,16 @@ import { Connection } from 'mongoose';
 import { Server } from 'http';
 import request from 'supertest';
 import { BattleResult } from '../src/battle/domain/battle-types';
+import { SeedService } from '../src/seed/seed.service';
 import { createE2eApp } from './create-e2e-app';
 
 describe('Battle (e2e)', () => {
   let app: INestApplication;
+  let seedService: SeedService;
 
   beforeAll(async () => {
     app = await createE2eApp();
+    seedService = app.get(SeedService);
   });
 
   afterAll(async () => {
@@ -25,7 +28,7 @@ describe('Battle (e2e)', () => {
   it('POST /battles/simulate returns a battle result with seeded data', async () => {
     const server = app.getHttpServer() as Server;
 
-    await request(server).post('/pokemon/seed').expect(201);
+    await seedService.seed();
 
     const response = await request(server)
       .post('/battles/simulate')
