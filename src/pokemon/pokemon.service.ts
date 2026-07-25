@@ -1,10 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { PokemonRepository } from './pokemon.repository';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { POKEMON_REPOSITORY } from './pokemon.repository.interface';
+import type { PokemonRepository } from './pokemon.repository.interface';
 import { Pokemon } from './pokemon.schema';
 
 @Injectable()
 export class PokemonService {
-  constructor(private readonly pokemonRepository: PokemonRepository) {}
+  constructor(
+    @Inject(POKEMON_REPOSITORY)
+    private readonly pokemonRepository: PokemonRepository,
+  ) {}
 
   findAll(): Promise<Pokemon[]> {
     return this.pokemonRepository.findAll();

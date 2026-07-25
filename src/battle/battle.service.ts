@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pokemon } from '../pokemon/pokemon.schema';
-import { PokemonRepository } from '../pokemon/pokemon.repository';
+import { POKEMON_REPOSITORY } from '../pokemon/pokemon.repository.interface';
+import type { PokemonRepository } from '../pokemon/pokemon.repository.interface';
 import { SimulateBattleDto } from './dto/simulate-battle.dto';
 import { BattleEngine } from './domain/battle-engine';
 import { BattlePokemonInput, BattleResult } from './domain/battle-types';
@@ -8,6 +9,7 @@ import { BattlePokemonInput, BattleResult } from './domain/battle-types';
 @Injectable()
 export class BattleService {
   constructor(
+    @Inject(POKEMON_REPOSITORY)
     private readonly pokemonRepository: PokemonRepository,
     private readonly battleEngine: BattleEngine,
   ) {}

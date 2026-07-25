@@ -3,7 +3,8 @@ import { PokemonController } from './pokemon.controller';
 import { SeedModule } from 'src/seed/seed.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Pokemon, PokemonSchema } from './pokemon.schema';
-import { PokemonRepository } from './pokemon.repository';
+import { MongoosePokemonRepository } from './pokemon.repository';
+import { POKEMON_REPOSITORY } from './pokemon.repository.interface';
 import { PokemonService } from './pokemon.service';
 
 @Module({
@@ -12,7 +13,13 @@ import { PokemonService } from './pokemon.service';
     SeedModule,
   ],
   controllers: [PokemonController],
-  providers: [PokemonRepository, PokemonService],
-  exports: [PokemonRepository, PokemonService],
+  providers: [
+    {
+      provide: POKEMON_REPOSITORY,
+      useClass: MongoosePokemonRepository,
+    },
+    PokemonService,
+  ],
+  exports: [POKEMON_REPOSITORY, PokemonService],
 })
 export class PokemonModule {}

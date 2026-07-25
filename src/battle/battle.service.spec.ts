@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BattleService } from './battle.service';
 import { BattleEngine } from './domain/battle-engine';
-import { PokemonRepository } from '../pokemon/pokemon.repository';
+import { POKEMON_REPOSITORY } from '../pokemon/pokemon.repository.interface';
 
 describe('BattleService', () => {
   let service: BattleService;
@@ -20,7 +20,7 @@ describe('BattleService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         BattleService,
-        { provide: PokemonRepository, useValue: pokemonRepository },
+        { provide: POKEMON_REPOSITORY, useValue: pokemonRepository },
         { provide: BattleEngine, useValue: battleEngine },
       ],
     }).compile();
