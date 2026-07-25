@@ -1,6 +1,26 @@
 import { BattlePokemonInput, DerivedStats } from './battle-types';
 
 const DEFAULT_PRIMARY_TYPE = 'Normal';
+const DEFAULT_MULTIPLIER = 1;
+
+const BASE_HP = 100;
+const HP_PER_KG = 5;
+const HP_PER_METER = 10;
+
+const BASE_ATTACK = 30;
+const ATTACK_PER_MULTIPLIER = 20;
+const ATTACK_PER_TYPE = 5;
+
+const BASE_DEFENSE = 20;
+const DEFENSE_PER_KG = 2;
+
+const BASE_SPEED = 100;
+const SPEED_PER_METER = 10;
+const MIN_SPEED = 1;
+
+const DEFENSE_DAMAGE_FACTOR = 0.4;
+const MIN_DAMAGE = 1;
+const NORMAL_MODIFIER = 1;
 const WEAKNESS_MODIFIER = 1.5;
 const RESISTANCE_MODIFIER = 0.75;
 
@@ -15,7 +35,7 @@ export function parseMeasurement(value: string): number {
 
 export function getAverageMultiplier(multipliers?: number[] | null): number {
   if (!multipliers || multipliers.length === 0) {
-    return 1;
+    return DEFAULT_MULTIPLIER;
   }
 
   const validMultipliers = multipliers.filter(
@@ -23,7 +43,7 @@ export function getAverageMultiplier(multipliers?: number[] | null): number {
   );
 
   if (validMultipliers.length === 0) {
-    return 1;
+    return DEFAULT_MULTIPLIER;
   }
 
   const total = validMultipliers.reduce((sum, value) => sum + value, 0);
@@ -42,10 +62,16 @@ export function deriveStats(pokemon: BattlePokemonInput): DerivedStats {
   const primaryType = getPrimaryType(pokemon.type);
 
   return {
-    hp: Math.round(100 + weightKg * 5 + heightM * 10),
-    attack: Math.round(30 + avgMultiplier * 20 + typeCount * 5),
-    defense: Math.round(20 + weightKg * 2),
-    speed: Math.round(Math.max(1, 100 - weightKg + heightM * 10)),
+    hp: Math.round(BASE_HP + weightKg * HP_PER_KG + heightM * HP_PER_METER),
+    attack: Math.round(
+      BASE_ATTACK +
+        avgMultiplier * ATTACK_PER_MULTIPLIER +
+        typeCount * ATTACK_PER_TYPE,
+    ),
+    defense: Math.round(BASE_DEFENSE + weightKg * DEFENSE_PER_KG),
+    speed: Math.round(
+      Math.max(MIN_SPEED, BASE_SPEED - weightKg + heightM * SPEED_PER_METER),
+    ),
     primaryType,
   };
 }
@@ -65,8 +91,11 @@ export function calculateDamage(
     weaknesses: string[];
   },
 ): DamageResult {
-  const baseDamage = Math.max(1, attacker.attack - defender.defense * 0.4);
-  let modifier = 1;
+  const baseDamage = Math.max(
+    MIN_DAMAGE,
+    attacker.attack - defender.defense * DEFENSE_DAMAGE_FACTOR,
+  );
+  let modifier = NORMAL_MODIFIER;
   let reason = 'Normal effectiveness';
 
   const isWeak = defender.weaknesses.includes(attacker.primaryType);
@@ -84,7 +113,7 @@ export function calculateDamage(
       : `${defender.name} resists ${attacker.primaryType}`;
   }
 
-  const damage = Math.round(Math.max(1, baseDamage * modifier));
+  const damage = Math.round(Math.max(MIN_DAMAGE, baseDamage * modifier));
 
   return { damage, modifier, reason };
 }
